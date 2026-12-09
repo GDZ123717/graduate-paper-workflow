@@ -145,8 +145,22 @@ $scientific-figure-reference-generator
 
 完整的调用提示词见 [CALL_PROMPT_CN.md](skills/scientific-figure-reference-generator/CALL_PROMPT_CN.md)，详细说明见 [README_CN.md](skills/scientific-figure-reference-generator/README_CN.md)。
 
-## 来源与许可
+## 许可证与来源
 
-- 选题、论文结构、写作和投稿检查中的 8 个 Skill 源于 HKUSTDial 的 Supervisor Skills（Yuyu Luo 和贡献者）。仓库收录了本地调整版，按上游 CC BY-NC-SA 4.0 分发。[上游](https://github.com/HKUSTDial/Supervisor-Skills) · [许可文本](licenses/supervisor-skills.txt)
-- Nature 系列 Skill 保留本地版本。来源包括 Yuan1z0825 的 Nature Skills（Apache 2.0）及 dragonadam 的 Nature Skills 分支（MIT）。绘图图例链接到上游公开图库，第三方示例集中见来源说明。[Apache 2.0](licenses/nature-skills-apache.txt) · [MIT](licenses/nature-skills-mit.txt) · [第三方示例说明](skills/nature-figure/assets/figures4papers/THIRD_PARTY_NOTICES.md)
-- `drawio` 和 `drawio-academic-skills` 源于 bahayonghang 的 Draw.io Skills（MIT）。本仓库以 JSON 保存图形目录，`drawio` 内的第三方组件附有各自的许可。[上游](https://github.com/bahayonghang/drawio-skills) · [许可文本](licenses/drawio-skills.txt)
+本仓库收录了来自多个上游项目的 Skill，并包含本地编写和调整的工作流。各组件按其适用许可证使用、修改和分发，详见 [licenses/](licenses)。
+
+| 组件 | 许可证或授权状态 | 来源及许可文本 |
+| --- | --- | --- |
+| `benchmark-paper-template`、`deep-research`、`figure-designer`、`idea-evaluator`、`intro-drafter`、`paper-writer`、`pre-submission-reviewer`、`tech-paper-template` | CC BY-NC-SA 4.0（本仓库声明的分发许可，上游现行许可） | [Supervisor Skills](https://github.com/HKUSTDial/Supervisor-Skills) · [许可说明](licenses/supervisor-skills.txt) |
+| Nature 系列 11 个 Skill（`nature-*`） | Apache 2.0、MIT，依各自来源及原始授权适用 | [Nature Skills](https://github.com/Yuan1z0825/Nature-Skills) · [Apache 2.0](licenses/nature-skills-apache.txt) · [Nature Skills 分支](https://github.com/dragonadam/nature-skills) · [MIT](licenses/nature-skills-mit.txt) |
+| `drawio`、`drawio-academic-skills` | MIT | [Draw.io Skills](https://github.com/bahayonghang/drawio-skills) · [许可文本](licenses/drawio-skills.txt) |
+| 主 Skill `graduate-paper-workflow`、`anti-defensive-writing`、`scientific-figure-reference-generator` | 尚未单独声明许可 | 本地版本 |
+
+### 使用与再分发
+
+- CC BY-NC-SA 4.0 材料允许非商业使用和改编，分发时须署名、提供许可链接并注明修改，按相同许可证分发改编作品。[完整条款](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)
+- Apache 2.0 和 MIT 材料按各自条款使用和分发，保留适用的版权及许可声明。
+- 部分 Supervisor Skills 的本地历史版本仍保留 CC BY 4.0 字段；上表反映本仓库现有的分发声明及上游现行许可。历史版本的原始许可须结合相应版本核实。
+- `drawio` 内的第三方组件沿用各自许可。Nature 绘图示例的授权见 [第三方素材说明](skills/nature-figure/assets/figures4papers/THIRD_PARTY_NOTICES.md)。
+
+Supervisor Skills 源于 Yuyu Luo 和贡献者。本仓库收录的上述 Skill 为本地调整版。Nature 系列保留本地版本，Draw.io 图形目录采用 JSON 格式。
