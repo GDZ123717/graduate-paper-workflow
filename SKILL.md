@@ -29,7 +29,6 @@ Use this skill as a router, not as another writing or review layer.
 | General manuscript drafting | `paper-writer` | `intro-drafter` for a standalone technical Introduction; `nature-writing` for an explicit request for that workflow, Nature style, or initial-submission materials |
 | Academic polishing and Chinese-to-English rewriting | `nature-polishing` | Follow the target journal or conference style |
 | Schematics, flowcharts, framework and architecture diagrams | `drawio-academic-skills` | Use for conceptual structures, mechanisms, processes, and relationships |
-| Draw an editable scientific diagram inspired by a preferred style-reference figure | `scientific-figure-reference-generator` | Use on explicit request; it invokes `drawio-academic-skills` in the same task |
 | Data plots and quantitative visualizations | `nature-figure` | Use for charts based on experimental, observational, or computed data |
 | Quantitative statistical reporting | `nature-statistics` | Skip when no statistical analysis is present |
 | Submission readiness, structure, language, LaTeX and figure audit | `pre-submission-reviewer` | Check the supplied target journal or conference requirements |
