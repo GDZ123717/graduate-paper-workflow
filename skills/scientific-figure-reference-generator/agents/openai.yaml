@@ -1,0 +1,8 @@
+interface:
+  display_name: "Scientific Figure Draw.io Workflow"
+  short_description: "Turn scientific descriptions into editable academic figures."
+  brand_color: "#3B82F6"
+  default_prompt: "Use $scientific-figure-reference-generator to parse the scientific description and optional uploaded style reference, then invoke $drawio-academic-skills directly to create and verify editable .drawio and SVG figures."
+
+policy:
+  allow_implicit_invocation: false
