@@ -46,23 +46,61 @@ $graduate-paper-workflow
 
 ## 安装
 
-下载或克隆本仓库。选择项目目录下的 `.agents/skills/`，或用户目录下的 `~/.agents/skills/`，作为安装位置。
+支持 Agent Skills（`SKILL.md`）的 Agent 可以按自身的 Skill 安装规则使用本仓库，例如 Codex、Claude Code 等。各 Agent 的安装目录及调用方式由其运行环境决定。
 
-1. 创建 `graduate-paper-workflow/`，把仓库根目录的 `SKILL.md` 和 `agents/` 放进去。
-2. 把仓库 [`skills/`](skills) 里的所需目录直接放在 `graduate-paper-workflow/` 旁边。完整安装工作流配套的 22 个 Skill 时，复制下文工作流配套表中的所有目录。也可以一并安装仓库提供的独立科研绘图 Skill。
-3. 打开 Codex，输入 `$graduate-paper-workflow`，并描述论文任务。
+### 方法一：让 Agent 帮你安装（推荐）
 
-例如，安装主 Skill 和投稿前检查后，目录如下。
+下面的提示词可直接发送给你正在使用的 Agent。
 
 ```text
-.agents/skills/
+请从 https://github.com/GDZ123717/graduate-paper-workflow 下载并安装论文工作流。
+先确认你当前运行环境是否支持 Agent Skills（SKILL.md），
+并确定实际技能安装目录及调用方式，优先选择用户级安装，使其在多个论文项目中可用。
+将仓库根目录的 SKILL.md 和 agents/ 放入 graduate-paper-workflow/，
+再将仓库 skills/ 中的 22 个工作流配套 Skill 完整复制到同一级目录。
+scientific-figure-reference-generator 是独立绘图 Skill，可一并安装并单独调用。
+保留每个 Skill 的脚本、参考资料及其他资源，并确保相对路径和依赖关系有效。
+如果已经安装了同名 Skill，请保留现有版本并告诉我如何更新。
+安装完成后，检查主 Skill 及配套 Skill 是否可被当前 Agent 识别，
+告诉我实际安装路径、调用方式及尚需配置的依赖。
+如果当前 Agent 不支持 Skill 安装，请说明可用的替代使用方式，
+例如将 SKILL.md 及配套资源保存在项目中并按需读取。
+```
+
+如果只想在当前论文项目使用，把提示词中的用户级安装改为项目级安装。
+
+### 方法二：手动安装
+
+1. 在仓库首页点击绿色 **Code** 按钮，选择 **Download ZIP**，下载并解压。
+2. 根据当前 Agent 的文档或设置，找到它的用户级或项目级 Skill 目录。以 Codex 为例，用户级目录为 `~/.agents/skills/`（Windows 为 `%USERPROFILE%\.agents\skills\`），项目级目录为论文项目下的 `.agents/skills/`。
+3. 在技能目录中创建 `graduate-paper-workflow/`，将解压后的仓库根目录 `SKILL.md` 和 `agents/` 复制进去。
+4. 打开解压后的仓库 `skills/` 文件夹，将所需 Skill 的完整子目录逐个复制到同一个技能目录中。工作流包含 22 个配套 Skill，另有 1 个按需安装、独立调用的科研绘图 Skill。
+
+例如，完整安装后的目录结构如下（其余配套 Skill 省略展示）。
+
+```text
+<Agent 的技能目录>/
 ├── graduate-paper-workflow/
 │   ├── SKILL.md
 │   └── agents/
-└── pre-submission-reviewer/
+├── pre-submission-reviewer/
+│   ├── SKILL.md
+│   └── references/
+├── drawio-academic-skills/
+│   └── SKILL.md
+├── drawio/
+│   ├── SKILL.md
+│   └── scripts/
+└── scientific-figure-reference-generator/  # 按需安装
     ├── SKILL.md
     └── references/
 ```
+
+### 检查安装
+
+打开 Agent 的技能列表或按照其支持的方式调用 `graduate-paper-workflow`。在 Codex 中，可输入 `$graduate-paper-workflow`；如果列表未显示新 Skill，重启应用后再检查。其他 Agent 使用各自的 Skill 调用方式，也可以直接说明“请使用 graduate-paper-workflow 帮我完成论文任务”。
+
+绘图、文献检索等功能所需的运行工具和数据源按下文说明配置。实际可用功能取决于当前 Agent 提供的文件、命令执行等能力。
 
 ## 工作流配套 Skill
 
