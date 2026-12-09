@@ -1,0 +1,4 @@
+interface:
+  display_name: "Graduate Paper Workflow"
+  short_description: "Route graduate paper tasks to one non-duplicating research skill"
+  default_prompt: "Use the graduate paper workflow to choose the smallest appropriate research skill set for this task."
