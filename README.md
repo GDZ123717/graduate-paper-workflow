@@ -44,9 +44,11 @@ $graduate-paper-workflow
 
 对应 [pre-submission-reviewer](skills/pre-submission-reviewer)。你会得到一份按严重程度排序的投稿前修改清单。
 
-### 例 4：把论文中的方法描述变成可编辑的科研图
+### 例 4：参考心仪的科研图，绘制自己的论文插图
 
-当方法章节或模型结构已经基本确定，需要绘制方法框架图、模型架构图、技术路线图、机制图或实验流程图时，显式调用这个 Skill。提供论文中的方法描述、模块名称及连接关系，可以同时上传一张参考图来指导配色、布局、箭头和视觉风格。
+常规科研绘图直接使用 `$graduate-paper-workflow`，它会根据图的类型选择 `drawio-academic-skills` 或 `nature-figure` 等绘图 Skill。
+
+当你在阅读论文时发现一张心仪的框架图、模型架构图、技术路线图、机制图或实验流程图，希望借鉴它的布局、配色和视觉风格来表达自己的研究方法时，上传参考图和自己的论文方法描述，并显式调用 `$scientific-figure-reference-generator`。
 
 ```text
 $scientific-figure-reference-generator
@@ -54,7 +56,7 @@ $scientific-figure-reference-generator
 保留原有模块名称、公式和信息流方向，采用横向布局，输出可编辑的 Draw.io 文件和 SVG。
 ```
 
-它先把科学内容整理为模块、层级、精确标签和连接关系，再在同一任务中调用 `drawio-academic-skills` 完成离线绘图、导出和检查。参考图是可选输入，科学内容以自己的论文描述为准。
+它先把科学内容整理为模块、层级、精确标签和连接关系，再在同一任务中调用 `drawio-academic-skills` 完成离线绘图、导出和检查。参考图提供视觉风格，科学内容以自己的论文描述为准。
 
 默认在 `scientific_figure_output/` 中交付四个文件。
 
@@ -94,8 +96,8 @@ $scientific-figure-reference-generator
 | 论文精读和双语阅读 | [nature-paper-card](skills/nature-paper-card)、[nature-paper-xray](skills/nature-paper-xray)、[nature-reader](skills/nature-reader) |
 | 论文结构 | [tech-paper-template](skills/tech-paper-template)、[benchmark-paper-template](skills/benchmark-paper-template) |
 | 写作和润色 | [paper-writer](skills/paper-writer)、[intro-drafter](skills/intro-drafter)、[nature-writing](skills/nature-writing)、[nature-polishing](skills/nature-polishing)、[anti-defensive-writing](skills/anti-defensive-writing) |
-| 将论文方法描述转为可编辑科研图（显式调用） | [scientific-figure-reference-generator](skills/scientific-figure-reference-generator) |
 | 架构图、数据图和图表设计 | [drawio-academic-skills](skills/drawio-academic-skills)、[drawio](skills/drawio)、[nature-figure](skills/nature-figure)、[figure-designer](skills/figure-designer) |
+| 借鉴参考图的视觉风格（显式调用） | [scientific-figure-reference-generator](skills/scientific-figure-reference-generator) |
 | 统计报告 | [nature-statistics](skills/nature-statistics) |
 | 投稿前检查和模拟审稿 | [pre-submission-reviewer](skills/pre-submission-reviewer)、[nature-reviewer](skills/nature-reviewer) |
 | 返修和论文汇报 | [nature-response](skills/nature-response)、[nature-paper2ppt](skills/nature-paper2ppt) |

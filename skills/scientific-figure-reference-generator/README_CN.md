@@ -1,6 +1,8 @@
 # 科研 Draw.io 绘图工作流
 
-这是一个解析论文描述与可选风格参考图，直接调用 `drawio-academic-skills` 绘制可编辑学术图的 Codex Skill。
+当你发现一张心仪的论文框架图、模型架构图、技术路线图、机制图或实验流程图，希望借鉴它的视觉风格来绘制自己的科研图时，可以显式调用这个 Skill。它提取自己的论文描述中的科学结构，参考例图的布局和配色，并调用 `drawio-academic-skills` 绘制可编辑学术图。
+
+常规科研绘图使用 `$graduate-paper-workflow`，由主工作流根据图的类型选择对应的绘图 Skill。
 
 ## 功能边界
 
@@ -45,7 +47,7 @@ $HOME/.agents/skills/scientific-figure-reference-generator/
 $scientific-figure-reference-generator
 ```
 
-然后粘贴论文模块描述，可附上风格参考图。完整中文调用提示词见 `CALL_PROMPT_CN.md`。
+上传心仪的风格参考图，粘贴自己的论文模块描述。完整中文调用提示词见 `CALL_PROMPT_CN.md`。
 
 ## 推荐工作流
 

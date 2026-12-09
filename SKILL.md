@@ -29,7 +29,7 @@ Use this skill as a router, not as another writing or review layer.
 | General manuscript drafting | `paper-writer` | `intro-drafter` for a standalone technical Introduction; `nature-writing` for an explicit request for that workflow, Nature style, or initial-submission materials |
 | Academic polishing and Chinese-to-English rewriting | `nature-polishing` | Follow the target journal or conference style |
 | Schematics, flowcharts, framework and architecture diagrams | `drawio-academic-skills` | Use for conceptual structures, mechanisms, processes, and relationships |
-| Scientific description to editable Draw.io/SVG, optionally with a style-reference image | `scientific-figure-reference-generator` | Use only when explicitly requested; it invokes `drawio-academic-skills` in the same task |
+| Draw an editable scientific diagram inspired by a preferred style-reference figure | `scientific-figure-reference-generator` | Use on explicit request; it invokes `drawio-academic-skills` in the same task |
 | Data plots and quantitative visualizations | `nature-figure` | Use for charts based on experimental, observational, or computed data |
 | Quantitative statistical reporting | `nature-statistics` | Skip when no statistical analysis is present |
 | Submission readiness, structure, language, LaTeX and figure audit | `pre-submission-reviewer` | Check the supplied target journal or conference requirements |
@@ -37,7 +37,7 @@ Use this skill as a router, not as another writing or review layer.
 | Reviewer response package | `nature-response` | Use only for revision or rebuttal tasks |
 | Paper presentation | `nature-paper2ppt` | Use only when slides are requested |
 
-Choose the figure skill by figure type. For a composite figure containing both diagrams and data plots, route each panel to its matching skill. Use `figure-designer` only when figure planning is requested or needed.
+Route routine scientific figure requests directly to the appropriate drawing skill by figure type. For a composite figure containing both diagrams and data plots, route each panel to its matching skill. Use `figure-designer` only when figure planning is requested or needed.
 
 ## Default graduate-paper sequence
 
