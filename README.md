@@ -84,9 +84,9 @@ $graduate-paper-workflow
 
 ## 独立 Skill：scientific-figure-reference-generator
 
-这是仓库附带的独立科研绘图 Skill。常规科研绘图直接使用 `$graduate-paper-workflow`，由工作流根据图的类型选择 `drawio-academic-skills` 或 `nature-figure` 等绘图 Skill。
+这是仓库附带的独立科研绘图 Skill。常规科研绘图直接使用 `$graduate-paper-workflow`即可，由工作流根据图的类型选择 `drawio-academic-skills` 或 `nature-figure` 等绘图 Skill。
 
-当你在阅读论文时发现一张心仪的框架图、模型架构图、技术路线图、机制图或实验流程图，希望借鉴它的布局、配色和视觉风格来表达自己的研究方法时，上传参考图和自己的论文方法描述，并单独调用 `$scientific-figure-reference-generator`。
+当你在阅读论文时发现一张心仪的框架图、模型架构图、技术路线图、机制图或实验流程图，希望借鉴它的布局、配色和视觉风格来表达自己的研究方法时，可以单独调用 `$scientific-figure-reference-generator`，上传参考图和自己的论文方法描述就能得到和参考图同样风格的科研图
 
 安装时将 `scientific-figure-reference-generator`、`drawio-academic-skills` 和 `drawio` 三个目录放在同一技能目录中。
 
