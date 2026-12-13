@@ -1,6 +1,6 @@
 ---
 name: graduate-paper-workflow
-description: "Route graduate student short-paper work for journal or conference submission to the smallest non-duplicating set of research skills. Use for graduate papers, manuscript drafting, literature search, paper reading, figures, statistics, submission review, and rebuttal workflows."
+description: "Route graduate paper work to the appropriate research skill. Use for manuscript drafting, literature search, paper reading, figures, statistics, submission review, rebuttals, paper presentations (论文汇报、文献汇报), and PowerPoint creation or editing (做PPT、改PPT)."
 ---
 
 # Graduate Paper Workflow
@@ -34,7 +34,10 @@ Use this skill as a router, not as another writing or review layer.
 | Submission readiness, structure, language, LaTeX and figure audit | `pre-submission-reviewer` | Check the supplied target journal or conference requirements |
 | Mock peer review of scientific validity and significance | `nature-reviewer` | Use for an explicit simulated-review request, across journals and conferences |
 | Reviewer response package | `nature-response` | Use only for revision or rebuttal tasks |
-| Paper presentation | `nature-paper2ppt` | Use only when slides are requested |
+| Make a new presentation explaining a paper from its PDF, text, figures, or reading notes (论文汇报、文献汇报) | `nature-paper2ppt` | `ppt-master` if the paper-specific skill is unavailable |
+| Create a PowerPoint from a topic, outline, or other material, fill a PPTX template, or edit an existing deck (做PPT、套模板、改PPT) | `ppt-master` | Use the bundled adapted version, which defaults to editing in PowerPoint through MCP |
+
+For slide requests, honor an explicitly named presentation skill. Otherwise, choose `ppt-master` when the action is to fill a supplied PPTX template or edit an existing deck, including a paper presentation. Choose `nature-paper2ppt` for a new deck whose purpose is to explain a paper. Load only the selected presentation skill.
 
 Route routine scientific figure requests directly to the appropriate drawing skill by figure type. For a composite figure containing both diagrams and data plots, route each panel to its matching skill. Use `figure-designer` only when figure planning is requested or needed.
 

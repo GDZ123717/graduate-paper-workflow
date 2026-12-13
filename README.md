@@ -2,7 +2,7 @@
 
 `graduate-paper-workflow` 是研究生准备期刊或会议论文时在 Codex 里的统一入口。你描述眼下要做的事，Codex 判断任务属于哪个环节，再用对应的已安装 Skill 处理。例如，想判断选题能否做成，就用 `idea-evaluator` 做可行性分析。已有完整稿件要检查，就用 `pre-submission-reviewer` 给出修改清单。
 
-你可以从选题、查文献、读论文、搭结构、写作、制图、统计检查、投稿前检查或返修开始。单环节任务使用一个主 Skill。需要统筹多个阶段、规划完整研究流程或显式调用 ARS 时，另装 [ARS Codex 插件](https://github.com/Imbad0202/academic-research-skills-codex)。
+你可以从选题、查文献、读论文、搭结构、写作、制图、统计检查、投稿前检查、返修或制作汇报 PPT 开始。单环节任务使用一个主 Skill。需要统筹多个阶段、规划完整研究流程或显式调用 ARS 时，另装 [ARS Codex 插件](https://github.com/Imbad0202/academic-research-skills-codex)。
 
 ## 怎么用
 
@@ -44,6 +44,22 @@ $graduate-paper-workflow
 
 对应 [pre-submission-reviewer](skills/pre-submission-reviewer)。你会得到一份按严重程度排序的投稿前修改清单。
 
+### 例 4｜做组会汇报或修改现有 PPT
+
+```text
+$graduate-paper-workflow
+把附件中的论文 PDF 做成 10 页中文组会 PPT。结果页标明原文图号，每页写讲稿备注。
+```
+
+工作流会选择 [nature-paper2ppt](skills/nature-paper2ppt)，按论文的研究问题、方法和证据组织汇报。
+
+```text
+$graduate-paper-workflow
+请在 PowerPoint 里修改附件第 3 页。放大左侧图片，让右侧说明与图片顶端对齐，保留原文和页序。
+```
+
+工作流会选择改编版 [ppt-master](skills/ppt-master)。从提纲新建 PPT、填充现有 PPTX 模板和修改已有幻灯片也走这条流程。配置 PowerPoint MCP 后，可以在桌面版 PowerPoint 里看到对象逐步加入或更新，保存后继续编辑原生文本框、形状和图表。
+
 ## 安装
 
 支持 Agent Skills（`SKILL.md`）的 Agent 可以按自身的 Skill 安装规则使用本仓库，例如 Codex、Claude Code 等。各 Agent 的安装目录及调用方式由其运行环境决定。
@@ -57,7 +73,7 @@ $graduate-paper-workflow
 先确认你当前运行环境是否支持 Agent Skills（SKILL.md），
 并确定实际技能安装目录及调用方式，优先选择用户级安装，使其在多个论文项目中可用。
 将仓库根目录的 SKILL.md 和 agents/ 放入 graduate-paper-workflow/，
-再将仓库 skills/ 中的 22 个工作流配套 Skill 完整复制到同一级目录。
+再将仓库 skills/ 中的 23 个工作流配套 Skill 完整复制到同一级目录。
 scientific-figure-reference-generator 是独立绘图 Skill，可一并安装并单独调用。
 保留每个 Skill 的脚本、参考资料及其他资源，并确保相对路径和依赖关系有效。
 如果已经安装了同名 Skill，请保留现有版本并告诉我如何更新。
@@ -74,7 +90,7 @@ scientific-figure-reference-generator 是独立绘图 Skill，可一并安装并
 1. 在仓库首页点击绿色 **Code** 按钮，选择 **Download ZIP**，下载并解压。
 2. 根据当前 Agent 的文档或设置，找到它的用户级或项目级 Skill 目录。以 Codex 为例，用户级目录为 `~/.agents/skills/`（Windows 为 `%USERPROFILE%\.agents\skills\`），项目级目录为论文项目下的 `.agents/skills/`。
 3. 在技能目录中创建 `graduate-paper-workflow/`，将解压后的仓库根目录 `SKILL.md` 和 `agents/` 复制进去。
-4. 打开解压后的仓库 `skills/` 文件夹，将所需 Skill 的完整子目录逐个复制到同一个技能目录中。工作流包含 22 个配套 Skill，另有 1 个按需安装、独立调用的科研绘图 Skill。
+4. 打开解压后的仓库 `skills/` 文件夹，将所需 Skill 的完整子目录逐个复制到同一个技能目录中。工作流包含 23 个配套 Skill，另有 1 个按需安装、独立调用的科研绘图 Skill。
 
 例如，完整安装后的目录结构如下（其余配套 Skill 省略展示）。
 
@@ -102,6 +118,16 @@ scientific-figure-reference-generator 是独立绘图 Skill，可一并安装并
 
 绘图、文献检索等功能所需的运行工具和数据源按下文说明配置。实际可用功能取决于当前 Agent 提供的文件、命令执行等能力。
 
+### 配置 PowerPoint MCP
+
+`ppt-master` 和 `nature-paper2ppt` 的实时制作流程需要 Windows 桌面版 Microsoft PowerPoint 和 PowerPoint MCP。安装 `uv` 后，可按上游说明为 Codex 注册服务，再重启 Codex 并检查是否能看到 PowerPoint 工具。其他客户端的配置见 [PowerPoint MCP 上游及中文安装指南](https://github.com/Ayushmaniar/powerpoint-mcp/blob/main/README.zh-CN.md)。
+
+```powershell
+codex mcp add powerpoint -- cmd /c uvx powerpoint-mcp
+```
+
+改编版 `ppt-master` 在新建 PPT 时使用 `python-pptx` 初始化工作文件。可在使用该 Skill 的 Python 环境中运行 `python -m pip install python-pptx`。源文件转换等功能所需的依赖见 [PPT Master 依赖清单](skills/ppt-master/requirements.txt)。
+
 ## 工作流配套 Skill
 
 | 论文环节 | Skill |
@@ -114,7 +140,9 @@ scientific-figure-reference-generator 是独立绘图 Skill，可一并安装并
 | 架构图、数据图和图表设计 | [drawio-academic-skills](skills/drawio-academic-skills)、[drawio](skills/drawio)、[nature-figure](skills/nature-figure)、[figure-designer](skills/figure-designer) |
 | 统计报告 | [nature-statistics](skills/nature-statistics) |
 | 投稿前检查和模拟审稿 | [pre-submission-reviewer](skills/pre-submission-reviewer)、[nature-reviewer](skills/nature-reviewer) |
-| 返修和论文汇报 | [nature-response](skills/nature-response)、[nature-paper2ppt](skills/nature-paper2ppt) |
+| 返修 | [nature-response](skills/nature-response) |
+| 论文和文献汇报 PPT | [nature-paper2ppt](skills/nature-paper2ppt) |
+| 新建 PPT、填充模板和编辑现有 PPT | [ppt-master](skills/ppt-master) |
 
 学术 Draw.io 制图需要并排安装 `drawio-academic-skills` 和 `drawio`，并准备 Node.js 20+。首次使用时，在已安装的 `drawio` 目录运行 `npm install --prefix scripts --no-save js-yaml@4`。数据图按选用的后端准备 Python 或 R。文献检索的数据源和可选 MCP 配置见 [nature-academic-search](skills/nature-academic-search/README.md)。
 
@@ -154,6 +182,7 @@ $scientific-figure-reference-generator
 | `benchmark-paper-template`、`deep-research`、`figure-designer`、`idea-evaluator`、`intro-drafter`、`paper-writer`、`pre-submission-reviewer`、`tech-paper-template` | CC BY-NC-SA 4.0（本仓库声明的分发许可，上游现行许可） | [Supervisor Skills](https://github.com/HKUSTDial/Supervisor-Skills) · [许可说明](licenses/supervisor-skills.txt) |
 | Nature 系列 11 个 Skill（`nature-*`） | Apache 2.0、MIT，依各自来源及原始授权适用 | [Nature Skills](https://github.com/Yuan1z0825/Nature-Skills) · [Apache 2.0](licenses/nature-skills-apache.txt) · [Nature Skills 分支](https://github.com/dragonadam/nature-skills) · [MIT](licenses/nature-skills-mit.txt) |
 | `drawio`、`drawio-academic-skills` | MIT | [Draw.io Skills](https://github.com/bahayonghang/drawio-skills) · [许可文本](licenses/drawio-skills.txt) |
+| `ppt-master`（本地改编，默认通过 PowerPoint MCP 实时制作） | MIT，第三方图标沿用各自许可 | [PPT Master 上游](https://github.com/hugohe3/ppt-master) · [许可文本](skills/ppt-master/LICENSE) · [图标来源和许可](skills/ppt-master/templates/icons/THIRD_PARTY_NOTICES.md) |
 | 主 Skill `graduate-paper-workflow`、`anti-defensive-writing`、`scientific-figure-reference-generator` | 尚未单独声明许可 | 本地版本 |
 
 ### 使用与再分发
