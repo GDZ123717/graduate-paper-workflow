@@ -1,78 +1,77 @@
 ---
-description: Deterministic route selection rules for PPT Master requests
+description: Deterministic selection among PPT Master's three top-level artifact routes.
 ---
 
 # Routing Rules
 
-Route selection authority for PPT Master. Use this file before entering the main pipeline or any standalone workflow.
-
-**Hard rule**: If this file conflicts with a route summary in `SKILL.md`, `AGENTS.md`, or a user-facing doc, this file wins for route selection. After a route is selected, the target workflow file or `SKILL.md` owns execution details.
-
----
+Sole route-selection authority for PPT Master. Pick exactly one top-level route, then load only its owned runtime authority and triggered supporting files. On conflict with any route summary elsewhere, this file wins for selection; once selected, the runtime authority owns execution.
 
 ## 1. Routing Discipline
 
-| Rule | Behavior |
+- **Three routes only**: Generate PPTX, Create Template, or Edit Native PPTX. Profiles, child workflows, stages, and governance files refine one selected route and never compete as routes.
+- **No route menus**: when §2 resolves the request, enter it directly. Ask one discriminator question only on an ambiguous existing-deck request: visually regenerate (Generate) or preserve the native deck and edit it (Edit Native PPTX)?
+- **Preconditions**: honor explicit route overrides only when preconditions hold; if a prerequisite is missing, state it and stop that route.
+
+### Local PowerPoint execution (binding)
+
+- Edit Native PPTX: for a raw template + new material or topic, including a request to generate a deck from the template, use [template fill](template-fill-pptx.md). Keep intake, full plan review, checks and read-back for both native-live and explicitly requested offline apply. For other edits preserving the native design use [PowerPoint](powerpoint-preview.md) on a single working copy. Use [round-trip](edit-native-pptx.md) only when explicitly requested.
+- Generate PPTX: keep the selected profile’s source, design, template, asset and content requirements. Default uses [Generate](generate-pptx.md) Steps 1–5. Use recommended values for routine preferences in planning order, honoring explicit reviews. In native-live, [PowerPoint](powerpoint-preview.md) owns page construction, motion, notes, inspection, revisions, resume and delivery. It replaces SVG generation, browser preview, SVG-only checks and export in all profiles. Quick keeps its brief in place of a spec lock. Use the same native object, data, screenshot and read-back checks on every page. Preserve the working file and report a blocked operation if native fidelity is unavailable.
+- Explicit SVG or browser work uses the corresponding stages below. Create Template still owns reusable workspaces. Honor the host's authorization and office-review rules throughout.
+
+## 2. Top-Level Route Matrix
+
+| Route | Request shape | Authority | Preconditions | Mutation & Output |
+|---|---|---|---|---|
+| **Generate PPTX** | Create, reconstruct, or visually regenerate a presentation/video from sources or topic; templates optional | [`image-to-pptx`](./profiles/image-to-pptx.md) (always Quick); [`beautify-pptx`](./profiles/beautify-pptx.md) (Default or Quick); ordinary [`generate-pptx`](./generate-pptx.md) / [`quick-generate`](./profiles/quick-generate.md) | Facts exist or research can gather them; Image to PPTX needs a vision host + ordered page frames | Live PowerPoint by default, explicit SVG → export new PPTX (Default writes spec/lock; Quick skips them; either may add narrated PPTX/MP4) |
+| **Create Template** | Build a reusable `brand` / `style` / `layout` / `deck` workspace from PPTX/SVG, images/PDFs, text, docs/URLs, brand assets, or mixed bundle | [`create-template`](./create-template.md) | Reusable-template request (references optional; project scope needs an initialized project) | New portable workspace (`templates/`, optional `images/`/`icons/`/`exports/`); never edits references in place |
+| **Edit Native PPTX** | Keep an existing PPTX's native design: fill with new content, edit/restructure slides, or add notes/narration/timings/transitions with slides untouched | [Native profiles](#local-powerpoint-execution-binding) | Source PPTX exists (new material only when content changes) | Single live working copy in `exports/` by default |
+
+## 3. Generate PPTX Profiles and Stages
+
+| Condition | Behavior |
 |---|---|
-| Deterministic routes | Do not ask the user to choose when a request matches a defined route. Enter the route directly. |
-| Missing prerequisite | State the missing prerequisite and stop that route. Do not route around the prerequisite with an invented alternative. |
-| Ambiguous deck optimization | Ask exactly one discriminator question: preserve original page count/order and slide wording, or treat the deck as source material and restructure it? |
-| Explicit user override | Honor explicit route instructions only when the route preconditions are satisfied. |
-| Summary conflict | Use this file for route choice, then read the route's own workflow file before executing it. |
+| Raster page frames → layered editable PPTX | [`image-to-pptx`](./profiles/image-to-pptx.md) (Quick-only; mutually exclusive with Beautify) |
+| Existing PPTX keeping wording, count, and order 1:1 | [`beautify-pptx`](./profiles/beautify-pptx.md) (Quick only on explicit Quick intent, else Default) |
+| Recorded, self-running, or video-directed delivery | Load [`video-design`](../references/video-design.md) inside the selected runtime before planning |
+| Explicit quick/fast, skip-strategy, or direct SVG→PPTX (no preview/visual-review request) | Load [`quick-generate`](./profiles/quick-generate.md) directly without `generate-pptx.md` (mutually exclusive runtimes; page count never triggers/blocks Quick). Applies ≤1 supplied exact workspace root per kind (Layout precedes Deck; multi-kind root applies atomically; Layout/Deck produces explicit all-page structured SVG unless an explicit visual-only instruction keeps it flat, else flat) |
+| Topic-only, or sources leave planning-critical factual gaps | [`topic-research`](./stages/topic-research.md) inside source intake (gaps only) |
+| Existing PPTX redesigned (split/merged/re-outlined) | Generate source intake (Default unless explicit Quick). Dropping/reordering/repeating without redesign → Edit Native PPTX |
+| Default Generate reaches planning | Step 3 prepares candidates silently → Stage 1 confirms contract + template mode → non-free runs [`apply-template-workspace`](./stages/apply-template-workspace.md) before Stage 2 |
+| Explicit template workspace root (outside Image to PPTX) | Default preserves as Stage-1 candidate; Quick validates/installs directly. `library` only on exact registered-index match, else `explicit`; consume workspace root, never inner `templates/` |
+| Split-mode resume in fresh chat | [`resume-execute`](./stages/resume-execute.md) inside Generate |
+| Deck-wide `colors.*` or universal `typography.font_family` substitution on a Default project | Load [`update_spec.py`](../scripts/docs/update_spec.md), honor its supported-key boundary, rerun final gate + Step 7 export |
+| Post-delivery revision | `generate-pptx.md` Revision Round, `quick-generate.md` §4, or `edit-native-pptx.md` §7 |
+| Explicit spec refinement (`refine_spec: true`) | [`refine-spec`](./stages/refine-spec.md) after Design Spec Gate 1, before lock Gate 2 |
+| Data charts authored | [`verify-charts`](./stages/verify-charts.md) before export |
+| Explicit visual-review request (outside Image to PPTX) | Default + [`visual-review`](./stages/visual-review.md) before post-processing (explicit Quick + visual review falls back to Default; Image to PPTX keeps its own Quick recomposition check) |
+| Explicit browser preview/annotation request (outside Image to PPTX) | Default + [`live-preview`](./stages/live-preview.md) (explicit Quick + preview falls back to Default) |
+| Deck-wide transitions / auto-advance / entrance without per-object motion | Load [`animations`](../references/animations.md) for export flags |
+| `animations.json` exists, explicit per-slide/object motion, `design_spec.md §I` Custom Animations enabled, or Quick active-context Custom Animations enabled | [`customize-animations`](./stages/customize-animations.md) after final checker & notes, before export (§IX `Motion suggestion` never triggers it) |
+| Explicit narration or `§I` Narration Audio enabled (or confirmed in Edit Native plan) | [`generate-audio`](./stages/generate-audio.md) after notes readiness (audio requires notes on every output slide) |
 
-**Forbidden - route-choice prompts**: Do not present multiple implementation paths when this file already defines the route. Ordinary style choices and finite options belong at the next existing confirmation gate.
+## 4. Template and Master/Layout Boundary
 
----
+**Hard rule — no direct structure grafting or in-place legacy upgrade**: never add Master/Layout/placeholder structure directly to an existing PPTX/SVG or migrate legacy contracts in place ([`pptx-structure-interface.md`](../references/pptx-structure-interface.md) §3). Run [`create-template`](./create-template.md) to build a new workspace, then author structured pages from it. Free-design, brand-only, and style-only runs stay `pptx_structure.mode: flat`.
 
-## 2. Main Route Matrix
+- **Raw PPTX called a template + new content** → Edit Native PPTX / [template fill](template-fill-pptx.md) (unless user explicitly wants a reusable workspace → Create Template).
+- **Current workspace root + content** → Default Stage-1 candidate or explicit Quick direct application.
 
-| Request shape | Trigger | Route | Forbidden route | Preconditions | Output contract | Stop condition |
-|---|---|---|---|---|---|---|
-| Topic only, no source facts | User supplies only a topic name or requirement and no substantive source material | [`topic-research`](./topic-research.md), then main `SKILL.md` pipeline | Direct main pipeline with invented facts | Web/source gathering is allowed or user supplies facts | Research material becomes source input for Step 1 | Stop if facts cannot be gathered and the user supplies no source |
-| Source material can be reworked into a new story | PDF/DOCX/URL/Markdown/text/conversation content, or PPTX treated as content | Main `SKILL.md` pipeline | Direct PPTX edit workflows | Source content exists or is available in conversation | `design_spec.md`, `spec_lock.md`, `svg_output/`, exported PPTX | Stop at Step gates when required artifacts are missing |
-| PPTX as re-architectable source | User allows page count/order/outline to change, or asks to split/merge/drop/reorder slides | Main `SKILL.md` pipeline with `ppt_to_md.py` plus PPTX intake | [`beautify-pptx`](./beautify-pptx.md) | PPTX source exists | Markdown content plus `analysis/source_profile.json`; Strategist may re-outline | Stop if user requires exact 1:1 page preservation |
-| Explicit template directory path | User provides a directory containing `design_spec.md` with `kind: brand`, `kind: layout`, or `kind: deck` | Main `SKILL.md` Step 3 | Fuzzy template lookup by bare name | Path resolves and frontmatter kind is valid | Template assets copied/fused into `<project>/templates/` | Stop if the path does not exist or lacks valid `design_spec.md` |
+## 5. Create Template Child Workflows
 
----
+Create Template owns the shared contract and dispatches one mutually exclusive child workflow based on **what rules should travel** (not source completeness):
 
-## 3. PPTX-Specific Routes
+- [`create-brand`](./create-template/create-brand.md): visual identity only, no SVG roster.
+- [`create-style`](./create-template/create-style.md): reusable communication method & visual direction only, no identity truth, roster, or native structure.
+- [`create-layout`](./create-template/create-layout.md): brand-neutral, application-neutral structure + SVG roster.
+- [`create-deck`](./create-template/create-deck.md): recurring application context with integrated identity, structure, and SVG roster.
 
-| Request shape | Trigger | Route | Forbidden route | Preconditions | Output contract | Stop condition |
-|---|---|---|---|---|---|---|
-| Raw PPTX template plus new material/topic | "Use this PPT template to generate a PPTX", "fill this deck", "replace copy", native slide shell reuse | [`template-fill-pptx`](./template-fill-pptx.md) | Main SVG pipeline directly from raw PPTX template | Source PPTX plus content material or topic brief | New native PPTX in `exports/`, cloned/patched by OOXML | Stop if user instead wants a reusable template package |
-| Existing PPTX, preserve page split and wording | "Beautify", "re-layout", "make more professional" with same slide count/order and verbatim text | [`beautify-pptx`](./beautify-pptx.md) | Main pipeline if page count/order changes | Single source PPTX | Regenerated deck through SVG pipeline, one source slide to one output slide | Stop if user asks to split/merge/drop/reorder |
-| Finished PPTX, native enhancement only | Add notes, recorded narration, auto-advance, transitions, or stable-layout metadata | [`native-enhance-pptx`](./native-enhance-pptx.md) | SVG regeneration | Finished PPTX exists; content/layout should stay stable | Patched PPTX through direct OOXML | Stop if user asks for visual redesign |
-| PPTX/reference design should become a reusable template | "Create a template", "make reusable", "build template from this deck/design" | [`create-template`](./create-template.md) | `template-fill-pptx` one-off fill | PPTX or design reference exists | Template directory under `templates/<kind>/<id>/` | Stop after creation; main pipeline resumes only when user supplies the generated directory path |
+## 6. Native and Shared Post-Processing Boundary
 
-**Hard rule**: Raw PPTX template plus "generate PPTX" routes to `template-fill-pptx` by default. A raw PPTX is not a Step 3 template until `create-template` has produced a reusable template directory.
+Generated projects run [`generate-audio`](./stages/generate-audio.md) and [`customize-animations`](./stages/customize-animations.md) on their project tree; finished PPTXs whose visible slides must stay intact use Edit Native PPTX (which invokes the same audio rules and writes requested motion as an overlay per [`animations.md`](../references/animations.md)).
 
-**Hard rule**: Beautify is strictly 1:1. Any page count or page order change is re-architecture and therefore the main pipeline, not beautify.
+## 7. Template Selection Boundary
 
----
+**Hard rule — index-derived roots only**: template discovery reads only `templates/{brands,styles,layouts,decks}/*_index.json` and optional `templates/local/{brands,styles,layouts,decks}/*_index.json`. Never scan directories to build a catalog or resolve a bare name/brand/style label to a local path on the user's behalf (treat bare labels as style brief unless the user explicitly asks to use templates). Unregistered workspaces require an explicit root (including one returned by Create Template in this chat).
 
-## 4. Optional and Post-Route Workflows
-
-| Request shape | Trigger | Route | Preconditions | Output contract | Stop condition |
-|---|---|---|---|---|---|
-| Brand identity setup | Brand asset, brand site URL, branded PPTX/PDF, or explicit brand setup request | [`create-brand`](./create-brand.md) | Brand source exists or can be inspected | Brand preset under `templates/brands/<id>/` | Stop if no brand source or brand intent exists |
-| Continue a split-mode project | "Continue generating `projects/<name>`" after the planning session | [`resume-execute`](./resume-execute.md) | Project has planning-session artifacts | Continue native-live in the same working file/window; explicitly selected SVG route retains SVG export | Stop if required planning artifacts are missing |
-| Refine spec before generation | User explicitly asks to refine/review/revise the spec before SVG work, or confirms `refine_spec: true` | [`refine-spec`](./refine-spec.md) | Strategist confirmation stage completed | Revised `design_spec.md` and `spec_lock.md` before Step 5/6 | Stop until user approves the refined spec |
-| SVG chart calibration | Explicit SVG route contains data charts | [`verify-charts`](./verify-charts.md) between Step 6 and Step 7 | SVG pages exist | Calibrated chart coordinates before export; native-live checks native data/geometry through `powerpoint-preview` | Stop on chart geometry errors until fixed |
-| Object-level animation tuning | User asks for animation order, timing, effects, or object reveal behavior | [`customize-animations`](./customize-animations.md) | SVG groups / exported context exist | `animations.json` or validated animation config | Stop if requested target objects cannot be identified |
-| PowerPoint live authoring / preview | Default generation or generic preview / live preview / 看效果 request | [`powerpoint-preview`](./powerpoint-preview.md) | Local PowerPoint MCP; confirmed spec/plan | One working/final PPTX and one window; native object updates, snapshots | Preserve current deck and report unavailable operations/checks |
-| Browser editor / browser annotations | User explicitly requests browser preview, browser element selection, or browser annotations | [`live-preview`](./live-preview.md) | Project exists; for annotation apply, generated SVGs exist | Running preview service or applied annotations plus re-export | Stop only if project path or SVGs are missing |
-| Visual review | User explicitly asks for per-page visual self-check or visual rubric | [`visual-review`](./visual-review.md) between Step 6 and Step 7 | Native working presentation or explicitly selected SVG pages exist | Findings and fixes in the owning presentation/SVG source | Do not run without explicit user request |
-| Recorded narration / video export | User asks for narration, voiceover, or video-style export | [`generate-audio`](./generate-audio.md) after post-processing | Notes and exported deck exist | Audio files and optional narration-embedded PPTX | Stop for the workflow's single backend/voice confirmation |
-
----
-
-## 5. Template Name Boundary
-
-| User input | Route behavior |
-|---|---|
-| Explicit directory path containing a valid template `design_spec.md` | Enter main Step 3 template option |
-| Bare template name, brand name, style label, or vague "use a template" | Do not trigger Step 3; treat as style input for Strategist confirmation stage |
-| User asks "what templates exist?" | Answer as Q&A by listing indexed paths; do not advance the pipeline |
-| Raw `.pptx` called a template | Route by §3, usually `template-fill-pptx`; never treat it as a Step 3 template path |
-
-**Forbidden - fuzzy resolution**: Do not resolve bare names to local template directories on the user's behalf. The user must provide the path that enters Step 3.
+- **Default Stage 1**: ordinary request initializes `free_design`; explicit template intent or any supplied exact root initializes `templates` (sole supplied root may preselect; multiple stay unselected). "What templates exist?" lists indexed workspace paths while keeping the explicit Stage-1 choice. Stage-1 ordering and delayed reading live in [`generate-pptx`](./generate-pptx.md) Steps 3–4.
+- **Composition**: at most one root per kind (`brand`, `style`, `layout`, `deck`); Layout precedes Deck for structure.

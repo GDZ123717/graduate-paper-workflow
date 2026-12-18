@@ -60,6 +60,16 @@ $graduate-paper-workflow
 
 工作流会选择改编版 [ppt-master](skills/ppt-master)。从提纲新建 PPT、填充现有 PPTX 模板和修改已有幻灯片也走这条流程。配置 PowerPoint MCP 后，可以在桌面版 PowerPoint 里看到对象逐步加入或更新，保存后继续编辑原生文本框、形状和图表。
 
+### 例 5｜判断是否需要补充实验
+
+```text
+$graduate-paper-workflow
+请先读论文的核心主张和已有结果，再判断拟加的实验能提供什么新证据。
+结合近三年本领域代表性论文中类似实验的用途，说明省略它会影响哪条结论。先给判断，暂停运行实验。
+```
+
+[实验设计与必要性评估](skills/research-experiments/references/experiment-design.md)用于区分探索和验证。验证阶段先核对现有证据能否支持核心结论，再决定是否需要追加实验。
+
 ## 安装
 
 支持 Agent Skills（`SKILL.md`）的 Agent 可以按自身的 Skill 安装规则使用本仓库，例如 Codex、Claude Code 等。各 Agent 的安装目录及调用方式由其运行环境决定。
@@ -73,7 +83,7 @@ $graduate-paper-workflow
 先确认你当前运行环境是否支持 Agent Skills（SKILL.md），
 并确定实际技能安装目录及调用方式，优先选择用户级安装，使其在多个论文项目中可用。
 将仓库根目录的 SKILL.md 和 agents/ 放入 graduate-paper-workflow/，
-再将仓库 skills/ 中的 23 个工作流配套 Skill 完整复制到同一级目录。
+再将仓库 skills/ 中的 26 个工作流配套 Skill 完整复制到同一级目录。
 scientific-figure-reference-generator 是独立绘图 Skill，可一并安装并单独调用。
 保留每个 Skill 的脚本、参考资料及其他资源，并确保相对路径和依赖关系有效。
 如果已经安装了同名 Skill，请保留现有版本并告诉我如何更新。
@@ -90,7 +100,7 @@ scientific-figure-reference-generator 是独立绘图 Skill，可一并安装并
 1. 在仓库首页点击绿色 **Code** 按钮，选择 **Download ZIP**，下载并解压。
 2. 根据当前 Agent 的文档或设置，找到它的用户级或项目级 Skill 目录。以 Codex 为例，用户级目录为 `~/.agents/skills/`（Windows 为 `%USERPROFILE%\.agents\skills\`），项目级目录为论文项目下的 `.agents/skills/`。
 3. 在技能目录中创建 `graduate-paper-workflow/`，将解压后的仓库根目录 `SKILL.md` 和 `agents/` 复制进去。
-4. 打开解压后的仓库 `skills/` 文件夹，将所需 Skill 的完整子目录逐个复制到同一个技能目录中。工作流包含 23 个配套 Skill，另有 1 个按需安装、独立调用的科研绘图 Skill。
+4. 打开解压后的仓库 `skills/` 文件夹，将所需 Skill 的完整子目录逐个复制到同一个技能目录中。工作流包含 26 个配套 Skill，另有 1 个按需安装、独立调用的科研绘图 Skill。
 
 例如，完整安装后的目录结构如下（其余配套 Skill 省略展示）。
 
@@ -128,10 +138,15 @@ codex mcp add powerpoint -- cmd /c uvx powerpoint-mcp
 
 改编版 `ppt-master` 在新建 PPT 时使用 `python-pptx` 初始化工作文件。可在使用该 Skill 的 Python 环境中运行 `python -m pip install python-pptx`。源文件转换等功能所需的依赖见 [PPT Master 依赖清单](skills/ppt-master/requirements.txt)。
 
+本仓库的 [ppt-master](skills/ppt-master/SKILL.md) 基于上游 v7.3.0。使用现成 PPTX 模板时，先核对页面清单和完整填充计划，确认后运行 `check-plan`。实时制作在同一 PowerPoint 工作副本中逐页进行，保存后回读文字、备注和对象尺寸，检查每页截图。需要 SVG 或离线处理时请明确指定。
+
 ## 工作流配套 Skill
 
 | 论文环节 | Skill |
 | --- | --- |
+| 选题与论文表述规范 | [research-principles](skills/research-principles) |
+| 实验设计、必要性评估和验收 | [research-experiments](skills/research-experiments) |
+| 文档图表核对与 PPT 设计 | [office-review](skills/office-review) |
 | 选题与可行性 | [idea-evaluator](skills/idea-evaluator) |
 | 文献检索和综述 | [nature-academic-search](skills/nature-academic-search)、[deep-research](skills/deep-research) |
 | 论文精读和双语阅读 | [nature-paper-card](skills/nature-paper-card)、[nature-paper-xray](skills/nature-paper-xray)、[nature-reader](skills/nature-reader) |
@@ -182,8 +197,8 @@ $scientific-figure-reference-generator
 | `benchmark-paper-template`、`deep-research`、`figure-designer`、`idea-evaluator`、`intro-drafter`、`paper-writer`、`pre-submission-reviewer`、`tech-paper-template` | CC BY-NC-SA 4.0（本仓库声明的分发许可，上游现行许可） | [Supervisor Skills](https://github.com/HKUSTDial/Supervisor-Skills) · [许可说明](licenses/supervisor-skills.txt) |
 | Nature 系列 11 个 Skill（`nature-*`） | Apache 2.0、MIT，依各自来源及原始授权适用 | [Nature Skills](https://github.com/Yuan1z0825/Nature-Skills) · [Apache 2.0](licenses/nature-skills-apache.txt) · [Nature Skills 分支](https://github.com/dragonadam/nature-skills) · [MIT](licenses/nature-skills-mit.txt) |
 | `drawio`、`drawio-academic-skills` | MIT | [Draw.io Skills](https://github.com/bahayonghang/drawio-skills) · [许可文本](licenses/drawio-skills.txt) |
-| `ppt-master`（本地改编，默认通过 PowerPoint MCP 实时制作） | MIT，第三方图标沿用各自许可 | [PPT Master 上游](https://github.com/hugohe3/ppt-master) · [许可文本](skills/ppt-master/LICENSE) · [图标来源和许可](skills/ppt-master/templates/icons/THIRD_PARTY_NOTICES.md) |
-| 主 Skill `graduate-paper-workflow`、`anti-defensive-writing`、`scientific-figure-reference-generator` | 尚未单独声明许可 | 本地版本 |
+| `ppt-master`（本地改编，默认通过 PowerPoint MCP 实时制作） | MIT，图标、音效和形状数据按各自声明使用 | [PPT Master 上游](https://github.com/hugohe3/ppt-master) · [许可文本](skills/ppt-master/LICENSE) · [图标来源和许可](skills/ppt-master/templates/icons/THIRD_PARTY_NOTICES.md) · [音效来源和许可](skills/ppt-master/templates/sounds/THIRD_PARTY_NOTICES.md) · [形状数据说明](skills/ppt-master/scripts/pptx_shapes/data/NOTICE.md) |
+| 主 Skill `graduate-paper-workflow`、`research-principles`、`research-experiments`、`office-review`、`anti-defensive-writing`、`scientific-figure-reference-generator` | 尚未单独声明许可 | 本地版本 |
 
 ### 使用与再分发
 

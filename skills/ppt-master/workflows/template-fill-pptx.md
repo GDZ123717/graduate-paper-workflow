@@ -59,10 +59,10 @@ Create a dedicated project directory under `projects/`. Do not write outputs dir
 
 ```bash
 python3 skills/ppt-master/scripts/project_manager.py init "<project_name>" --format ppt169
-python3 skills/ppt-master/scripts/project_manager.py import-sources "<project_dir>" "<source.pptx>" "<material...>"
+python3 skills/ppt-master/scripts/project_manager.py import-sources "<project_dir>" "<source.pptx>" "<material...>" --copy
 ```
 
-**Source import rule**: `project_manager.py import-sources` copies files from outside the repository and moves repo-local files by default, unless `--copy` / `--move` is explicitly supplied. Keep this shared behavior; do not create a separate template-fill import path.
+**Source import rule**: Use the shared importer with `--copy` to preserve originals. Open only the single working copy in PowerPoint.
 
 Use this fixed layout:
 

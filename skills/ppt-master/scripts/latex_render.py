@@ -2,7 +2,7 @@
 """
 PPT Master - LaTeX Formula Renderer
 
-Render Strategist-declared LaTeX formulas to transparent PNG assets.
+Render project-declared LaTeX formulas to transparent PNG assets.
 The script reads an explicit manifest; it never scans spec_lock.md or source
 content for dollar-delimited math.
 
@@ -13,25 +13,19 @@ Usage:
 
 Examples:
     python3 scripts/latex_render.py projects/demo_ppt169_20260523
-    python3 scripts/latex_render.py projects/demo_ppt169_20260523 --providers codecogs --allow-network
+    python3 scripts/latex_render.py projects/demo_ppt169_20260523 --providers codecogs,quicklatex,mathpad,wikimedia
 
 Dependencies:
     Pillow (for measuring generated PNG dimensions)
-    Local latex + dvipng; matplotlib MathText when that toolchain is unavailable
-    Online providers require explicit selection and --allow-network
+    Network access to at least one configured rendering provider
 """
 
 from __future__ import annotations
 
 import argparse
-import io
 import json
-import os
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -52,7 +46,7 @@ configure_utf8_stdio()
 DEFAULT_DPI = 300
 DEFAULT_TRANSPARENT_TOLERANCE = 12
 DEFAULT_MANIFEST = "images/formula_manifest.json"
-DEFAULT_PROVIDERS = ["local"]
+DEFAULT_PROVIDERS = ["codecogs", "quicklatex", "mathpad", "wikimedia"]
 CODECOGS_ENDPOINT = "https://latex.codecogs.com/png.image?"
 WIKIMEDIA_CHECK_ENDPOINT = "https://wikimedia.org/api/rest_v1/media/math/check"
 WIKIMEDIA_RENDER_ENDPOINT = "https://wikimedia.org/api/rest_v1/media/math/render/png"
@@ -150,7 +144,7 @@ def _parse_providers(value: str | list[str] | None) -> list[str]:
     else:
         providers = [part.strip() for part in value.split(",") if part.strip()]
 
-    valid = set(PROVIDER_RENDERERS)
+    valid = {"codecogs", "quicklatex", "mathpad", "wikimedia"}
     unknown = [provider for provider in providers if provider not in valid]
     if unknown:
         raise RuntimeError(
@@ -310,128 +304,13 @@ def _render_mathpad(
     return _assert_png(data, "mathpad", content_type)
 
 
-def _render_local(
-    latex: str,
-    dpi: int,
-    color: str | None,
-    background: str | None,
-    display: str,
-) -> bytes:
-    """Prefer the installed TeX toolchain; use MathText when unavailable."""
-    if shutil.which("latex") and shutil.which("dvipng"):
-        return _render_tex(latex, dpi, color, background, display)
-    return _render_mathtext(latex, dpi, color, background, display)
-
-
-def _render_tex(
-    latex: str,
-    dpi: int,
-    color: str | None,
-    background: str | None,
-    display: str,
-) -> bytes:
-    """Compile a single formula locally with TeX Live and dvipng."""
-    expression = latex.strip()
-    # Complete display environments already establish math mode.
-    if re.match(r"\\begin\{(?:align\*?|gather\*?|multline\*?|equation\*?|displaymath|eqnarray\*?)\}", expression):
-        body = expression
-    elif expression.startswith(("$", r"\(", r"\[")):
-        body = expression
-    else:
-        body = (r"\(" + expression + r"\)") if display == "inline" else (r"\[" + expression + r"\]")
-    source = (
-        "\\documentclass[12pt]{article}\n"
-        "\\usepackage{amsmath,amssymb}\n\\pagestyle{empty}\n"
-        "\\begin{document}\n" + body + "\n\\end{document}\n"
-    )
-
-    def tex_color(value: str) -> str:
-        return "rgb " + " ".join(str(channel / 255) for channel in _hex_to_rgb(value))
-
-    with tempfile.TemporaryDirectory(prefix="ppt-latex-") as scratch:
-        directory = Path(scratch)
-        (directory / "formula.tex").write_text(source, encoding="utf-8")
-        commands = [
-            [shutil.which("latex"), "-no-shell-escape", "-interaction=nonstopmode",
-             "-halt-on-error", "formula.tex"],
-            [shutil.which("dvipng"), "-T", "tight", "-D", str(dpi),
-             "-fg", tex_color(color or "000000"), "-bg", tex_color(background or "FFFFFF"),
-             "--nogs", "--norawps", "-o", "formula-%d.png", "formula.dvi"],
-        ]
-        for command in commands:
-            try:
-                result = subprocess.run(
-                    command, cwd=directory, capture_output=True, timeout=45,
-                    env={**os.environ, "openin_any": "p", "openout_any": "p"},
-                )
-            except (OSError, subprocess.TimeoutExpired) as exc:
-                raise RuntimeError(f"Local LaTeX tool failed: {Path(command[0]).stem}") from exc
-            if result.returncode:
-                log = (result.stdout + result.stderr).decode("utf-8", errors="replace")
-                reason = next((line for line in log.splitlines() if line.startswith("!")),
-                              "Compilation or PNG conversion failed; check formula syntax and installed packages.")
-                raise RuntimeError(f"Local LaTeX: {reason}")
-        images = list(directory.glob("formula-*.png"))
-        if len(images) != 1:
-            raise RuntimeError("Local LaTeX requires exactly one formula image per item.")
-        return _assert_png(images[0].read_bytes(), "local LaTeX", "image/png")
-
-
-def _render_mathtext(
-    latex: str,
-    dpi: int,
-    color: str | None,
-    background: str | None,
-    display: str,
-) -> bytes:
-    """Render one expression offline with matplotlib's LaTeX subset."""
-    try:
-        import matplotlib
-        from matplotlib.mathtext import math_to_image
-    except ImportError as exc:
-        raise RuntimeError(
-            "Local rendering needs matplotlib. Use a Python environment where it "
-            "is installed; online rendering requires separate authorization."
-        ) from exc
-
-    expression = latex
-    for delimiter in ("$$", "$"):
-        if expression.startswith(delimiter) and expression.endswith(delimiter):
-            expression = expression[len(delimiter):-len(delimiter)]
-            break
-    if "$" in expression:
-        raise RuntimeError("Local rendering requires one math expression per item.")
-
-    buffer = io.BytesIO()
-    try:
-        with matplotlib.rc_context({
-            "backend": "Agg",
-            "text.usetex": False,
-            "mathtext.fontset": "stix",
-            "savefig.facecolor": f"#{background or 'FFFFFF'}",
-            "savefig.transparent": False,
-        }):
-            math_to_image(
-                f"${expression}$", buffer, dpi=dpi, format="png",
-                color=f"#{color or '000000'}",
-            )
-    except (ValueError, RuntimeError, OSError) as exc:
-        raise RuntimeError(
-            f"Local MathText could not render this expression: {exc}. "
-            "Use an available local TeX renderer or request an authorized online "
-            "provider; preserve the formula content."
-        ) from exc
-    return buffer.getvalue()
-
-
 PROVIDER_RENDERERS = {
-    "local": _render_local,
     "codecogs": _render_codecogs,
     "quicklatex": _render_quicklatex,
     "mathpad": _render_mathpad,
     "wikimedia": _render_wikimedia,
 }
-COLOR_AWARE_PROVIDERS = {"local", "codecogs", "quicklatex", "mathpad"}
+COLOR_AWARE_PROVIDERS = {"codecogs", "quicklatex", "mathpad"}
 
 
 def _render_with_providers(
@@ -618,26 +497,12 @@ def render_manifest(
     default_dpi: int = DEFAULT_DPI,
     providers: list[str] | None = None,
     dry_run: bool = False,
-    allow_network: bool = False,
 ) -> int:
     """Render all formulas declared in a manifest."""
     manifest = _load_manifest(manifest_path)
     output_dir = project_path / "images"
     updated_items: list[dict[str, Any]] = []
     provider_chain = _parse_providers(providers or manifest.get("providers"))
-
-    # Check legacy manifests and per-item overrides before any rendering starts.
-    selected_providers = set(provider_chain)
-    for item in manifest["items"]:
-        if isinstance(item, dict):
-            selected_providers.update(_parse_providers(
-                item.get("providers") or item.get("provider_chain") or provider_chain
-            ))
-    if not dry_run and not allow_network and selected_providers - {"local"}:
-        raise RuntimeError(
-            "Online formula providers require --allow-network after user "
-            "authorization to upload formulas. Use providers: ['local'] for offline rendering."
-        )
 
     if not dry_run:
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -688,7 +553,7 @@ def render_manifest(
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI parser."""
     parser = argparse.ArgumentParser(
-        description="Render Strategist-declared LaTeX formulas to PNG assets.",
+        description="Render project-declared LaTeX formulas to PNG assets.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("project_path", type=Path, help="Project directory.")
@@ -711,11 +576,6 @@ def build_parser() -> argparse.ArgumentParser:
             "Comma-separated provider fallback chain "
             f"(default: {','.join(DEFAULT_PROVIDERS)})."
         ),
-    )
-    parser.add_argument(
-        "--allow-network",
-        action="store_true",
-        help="Allow explicitly selected online providers after user authorization.",
     )
     parser.add_argument(
         "--dry-run",
@@ -749,7 +609,6 @@ def main(argv: list[str] | None = None) -> int:
             default_dpi=args.dpi,
             providers=_parse_providers(args.providers) if args.providers else None,
             dry_run=args.dry_run,
-            allow_network=args.allow_network,
         )
     except RuntimeError as exc:
         print(f"Error: {exc}", file=sys.stderr)
